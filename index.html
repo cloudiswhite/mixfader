@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MixFader</title>
+<meta name="claude:search" content="MixFader adalah mixer audio profesional di browser: channel strip dengan EQ parametrik, gate, dan kompresor, efek reverb, delay, dan modulasi, aux, matrix, DCA, scene, serta pilihan jenis mixer seperti X32, SQ-5, TF3, QL5, dan analog. Speaker dan line array bisa ditambah dan ditempatkan di simulasi panggung 3D yang sama dengan MixBeam, lengkap dengan peta coverage SPL, delay, dan mic ukur. Tampilan gelap satu layar seperti konsol audio.">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<meta name="theme-color" content="#0b090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Montserrat:wght@400;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" data-m="mixer">
+ <header id="top">
+  <div class="brand"><img src="assets/icon.png" height="30" alt=""><span><b>Mix</b>Fader</span></div>
+  <nav class="tabs" id="modes" aria-label="Halaman"><button data-mode="mixer">Mixer</button><button data-mode="stage">Panggung</button><button data-mode="fx">Efek</button><button data-mode="out">Output</button></nav>
+  <button id="bModel" title="Ganti jenis mixer"></button>
+  <button id="bAudio" class="play" title="Putar atau jeda (spasi)"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span>Putar</span></button>
+  <button id="bRew" title="Ulang dari awal" aria-label="Ulang dari awal"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v10H1zM11 1v10L4 6z" fill="currentColor"/></svg></button>
+  <span class="sp"></span>
+  <label class="mon"><span class="lab">Dengar</span><select id="monS"><option value="main">Mix utama</option><option value="mic">Dari mic di venue</option></select></label>
+  <div class="hs monv" data-k="mon.v" data-t="f" aria-label="Volume monitor"></div>
+  <button id="bScene">Scene</button><button id="bMidi" title="Hubungkan fader ke controller MIDI">MIDI</button>
+  <button id="bUndo" disabled title="Urungkan perubahan panggung (Ctrl+Z)">Urungkan</button><button id="bFile">File</button><button id="bHelp" aria-label="Bantuan">?</button><button id="bAuto" hidden></button>
+ </header>
+ <aside id="L" class="pan" aria-label="Panel kiri"></aside>
+ <section id="W" class="pan"></section>
+ <main id="C" class="pan">
+  <div id="vp"><canvas id="gl"></canvas><canvas id="ov" tabindex="0" aria-label="Simulasi panggung dan coverage"></canvas>
+   <div id="vb1" class="vb"><div class="tabs"><button data-v="3d">3D</button><button data-v="top">Atas</button><button data-v="front">Depan</button><button data-v="side">Samping</button></div><button data-cam="all">Seluruh venue</button><button data-cam="foh">FOH</button><button data-cam="stage">Dari panggung</button></div>
+   <div id="vb2" class="vb"><button id="vLamp">Lampu</button><button id="vCrowd">Penonton</button><button id="vLab">Nama</button><button id="vMic">+ Mic ukur</button></div>
+   <div id="msg" role="status"></div></div>
+  <div id="cb"></div>
+ </main>
+ <aside id="R" class="pan" aria-label="Panel kanan"></aside>
+ <footer id="dock" class="pan"></footer>
+</div>
+<div id="mod" role="dialog" aria-modal="true" aria-labelledby="mT"><div id="mBx" class="pan"><div class="hd"><h2 id="mT"></h2><button id="mX" aria-label="Tutup">Tutup</button></div><div class="bd" id="mB"></div></div></div>
+<input type="file" id="fIn" hidden>
+<script src="sim.js"></script>
+<script src="akustik.js"></script>
+<script src="mixer.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
