@@ -57,7 +57,9 @@ function offAxis(q,x,y,z,r){const X=x*q.r[0]+y*q.r[1]+z*q.r[2],Y=x*q.u[0]+y*q.u[
 /* ---- bidang ukur: area penonton, lantai panggung, potongan samping ---- */
 const AK={on:1,met:'A',band:4,step:1,auto:1,lo:75,hi:105,op:.82,deck:0,cut:0,cutX:0,phase:'auto',rev:1,rt:1.2,live:0,crowd:1,cone:1,mics:[],mic:0,sf:[],N:0,H:{},outs:[],val:null,stat:null,ms:0};
 const earH=o=>o.au==='seat'||o.au==='table'?1.2:1.6;
-function planes(){const v=S.venue,s=S.stage,P=[],A=S.obj.filter(o=>isA(o)&&!o.hd);
+/* bangku atau meja di atas lantai panggung (gereja, jamuan): lantai mulai dari baris itu ke depan ikut dihitung sebagai area penonton */
+function deckAud(){const s=S.stage,q=S.obj.filter(o=>(o.k==='pew'||o.k==='table')&&!o.hd&&(o.y||0)<.05&&onDeck(o.x,o.z));if(q.length<2)return null;const z0=Math.max(-s.d/2,Math.min(...q.map(o=>o.z-(o.k==='pew'?.45:(o.d||1.5)/2+.6))));return s.d/2-z0<.8?null:{z0,x0:-s.w/2,x1:s.w/2,z1:s.d/2,y:1.2}}
+function planes(){const v=S.venue,s=S.stage,P=[],A=S.obj.filter(o=>isA(o)&&!o.hd),k=deckAud();if(k)P.push({o:[k.x0,k.y,k.z0],u:[k.x1-k.x0,0,0],v:[0,0,k.z1-k.z0],W:k.x1-k.x0,D:k.z1-k.z0,aud:1,dk:1});
   for(const o of A){const m=m3(o.ry||0,0),c=[o.x,o.y+earH(o),o.z],rk=o.au==='seat'?(o.rk||0)*(o.d/.9-1):0,a=at(c,m,[-o.w/2,0,-o.d/2]),b=at(c,m,[o.w/2,0,-o.d/2]),e=at(c,m,[-o.w/2,rk,o.d/2]);P.push({o:a,u:b.map((x,i)=>x-a[i]),v:e.map((x,i)=>x-a[i]),W:o.w,D:o.d,aud:1})}
   if(!A.length){const y=-(s.sh||0)+1.6,x0=v.on?v.x0:-s.w/2-4,x1=v.on?v.x1:s.w/2+4,z0=s.d/2+.5,z1=v.on?Math.max(z0+2,v.z1):z0+20;P.push({o:[x0,y,z0],u:[x1-x0,0,0],v:[0,0,z1-z0],W:x1-x0,D:z1-z0,aud:1})}
   if(AK.deck)P.push({o:[-s.w/2,1.6,-s.d/2],u:[s.w,0,0],v:[0,0,s.d],W:s.w,D:s.d,deck:1});
@@ -76,7 +78,7 @@ function solve_(pts,N,src){const H={};let i=0;const re=new Float32Array(NF),im=n
   return H}
 function calc(coarse){const t0=performance.now(),src=sources(),P=planes(),ar=P.reduce((s,p)=>s+p.W*p.D,0)||1,q=Math.max(.2,Math.sqrt(ar/(coarse?700:3600))),v=S.venue;let N=0;
   for(const p of P){p.nu=clamp(Math.round(p.W/q)+1,2,160);p.nv=clamp(Math.round(p.D/q)+1,2,160);p.i=N;N+=p.nu*p.nv}
-  const pts=new Float32Array(N*3),ok=new Uint8Array(N);for(const p of P)for(let j=0;j<p.nv;j++)for(let i=0;i<p.nu;i++){const k=p.i+j*p.nu+i,a=(i+.5)/p.nu,b=(j+.5)/p.nv;for(let c=0;c<3;c++)pts[k*3+c]=p.o[c]+p.u[c]*a+p.v[c]*b;const x=pts[k*3],z=pts[k*3+2];ok[k]=p.aud?!onDeck(x,z)&&(!v.on||x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1)?1:0:1}
+  const pts=new Float32Array(N*3),ok=new Uint8Array(N);for(const p of P)for(let j=0;j<p.nv;j++)for(let i=0;i<p.nu;i++){const k=p.i+j*p.nu+i,a=(i+.5)/p.nu,b=(j+.5)/p.nv;for(let c=0;c<3;c++)pts[k*3+c]=p.o[c]+p.u[c]*a+p.v[c]*b;const x=pts[k*3],z=pts[k*3+2];ok[k]=p.aud?(p.dk?onDeck(x,z):!onDeck(x,z))&&(!v.on||x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1)?1:0:1}
   AK.sf=P;AK.pts=pts;AK.ok=ok;AK.N=N;AK.H=solve_(pts,N,src);AK.src=src;AK.mres=micSolve(src);AK.ms=performance.now()-t0;evalMap()}
 
 /* ---- dari level mixer ke dB SPL ---- */
@@ -106,7 +108,7 @@ function alignMic(){const m=AK.mics[AK.mic];if(!m)return toast('Taruh mic ukur d
 
 /* ---- pasang dan arahkan ---- */
 /* tinggi telinga di satu titik lantai, atau null bila bukan area penonton */
-function earAt(x,z){const A=S.obj.filter(o=>isA(o)&&!o.hd);if(onDeck(x,z))return null;if(!A.length){const v=S.venue;return!v.on||x>v.x0&&x<v.x1&&z>v.z0&&z<v.z1?-(S.stage.sh||0)+1.6:null}for(const o of A){const l=mt(m3(o.ry||0,0),[x-o.x,0,z-o.z]);if(Math.abs(l[0])<=o.w/2&&Math.abs(l[2])<=o.d/2)return o.y+earH(o)+(o.au==='seat'?(o.rk||0)*((l[2]+o.d/2)/.9-.5):0)}return null}
+function earAt(x,z){const A=S.obj.filter(o=>isA(o)&&!o.hd);{const k=deckAud();if(onDeck(x,z))return k&&z>=k.z0?k.y:null}if(!A.length){const v=S.venue;return!v.on||x>v.x0&&x<v.x1&&z>v.z0&&z<v.z1?-(S.stage.sh||0)+1.6:null}for(const o of A){const l=mt(m3(o.ry||0,0),[x-o.x,0,z-o.z]);if(Math.abs(l[0])<=o.w/2&&Math.abs(l[2])<=o.d/2)return o.y+earH(o)+(o.au==='seat'?(o.rk||0)*((l[2]+o.d/2)/.9-.5):0)}return null}
 function throwOf(o){const m=m3(o.ry||0,0),R_=[];for(let d=1;d<130;d+=.5){const y=earAt(o.x+m[6]*d,o.z+m[8]*d);if(y!==null)R_.push([d,y])}return R_}
 function aimSp(o){const s=spOf(o),m=spM(s),T_=throwOf(o);if(!T_.length||m.t==='sub')return false;const a=T_[0],b=T_[T_.length-1];
   if(m.t==='la'){const n=spLA(s).length,ang=[];for(let i=0;i<n;i++){const y=o.y+o.h*(1-(i+.5)/n),k=n>1?i/(n-1):0,d=b[0]*Math.pow(Math.max(a[0],b[0]*.08)/b[0],k),q=T_.reduce((x,t)=>Math.abs(t[0]-d)<Math.abs(x[0]-d)?t:x);ang.push(Math.atan2(y-q[1],q[0])/RAD)}

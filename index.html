@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MixFader</title>
-<meta name="claude:search" content="MixFader adalah mixer audio profesional di browser: channel strip dengan EQ parametrik, gate, dan kompresor, efek reverb, delay, dan modulasi, aux, matrix, DCA, scene, serta pilihan jenis mixer seperti X32, SQ-5, TF3, QL5, dan analog. Speaker dan line array bisa ditambah dan ditempatkan di simulasi panggung 3D yang sama dengan MixBeam, lengkap dengan peta coverage SPL, delay, dan mic ukur. Tampilan gelap satu layar seperti konsol audio.">
+<meta name="claude:search" content="MixFader adalah mixer audio profesional di browser: channel strip dengan EQ parametrik, gate, dan kompresor, efek reverb, delay, dan modulasi, aux, matrix, DCA, scene, serta pilihan jenis mixer seperti X32, SQ-5, TF3, QL5, dan analog. Lewat bridge di komputer, mixer konsol sungguhan bisa dikendalikan dua arah. Speaker dan line array bisa ditambah dan ditempatkan di simulasi panggung 3D yang sama dengan MixBeam, lengkap dengan peta coverage SPL, delay, dan mic ukur. Tampilan gelap satu layar seperti konsol audio.">
 <link rel="icon" type="image/png" href="assets/icon-180.png">
 <meta name="theme-color" content="#0b090b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
   <span class="sp"></span>
   <label class="mon"><span class="lab">Dengar</span><select id="monS"><option value="main">Mix utama</option><option value="mic">Dari mic di venue</option></select></label>
   <div class="hs monv" data-k="mon.v" data-t="f" aria-label="Volume monitor"></div>
-  <button id="bScene">Scene</button><button id="bMidi" title="Hubungkan fader ke controller MIDI">MIDI</button>
+  <button id="bKon"><i></i>Konsol</button><button id="bScene">Scene</button><button id="bMidi" title="Hubungkan fader ke controller MIDI">MIDI</button>
   <button id="bUndo" disabled title="Urungkan perubahan panggung (Ctrl+Z)">Urungkan</button><button id="bFile">File</button><button id="bHelp" aria-label="Bantuan">?</button><button id="bAuto" hidden></button>
  </header>
  <aside id="L" class="pan" aria-label="Panel kiri"></aside>
@@ -43,5 +43,6 @@
 <script src="akustik.js"></script>
 <script src="mixer.js"></script>
 <script src="ui.js"></script>
+<script src="sambung.js"></script>
 </body>
 </html>
